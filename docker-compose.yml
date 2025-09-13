@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  llm-sandbox:
+    build:
+      context: ./services/llm
+      dockerfile: Dockerfile
+    container_name: quantafin-llm-sandbox
+    ports:
+      - "8888:8888"  # Jupyter Notebook
+      - "8080:8080"  # Model API endpoint
+    volumes:
+      - ./services/llm:/workspace
+      - llm-cache:/root/.cache
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=quantafin-dev-token
+    working_dir: /workspace
+    command: >
+      bash -c "
+        jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --notebook-dir=/workspace &
+        python -m http.server 8080 &
+        wait
+      "
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: quantafin-postgres
+    environment:
+      POSTGRES_DB: quantafin
+      POSTGRES_USER: quantafin
+      POSTGRES_PASSWORD: dev-password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: quantafin-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+volumes:
+  llm-cache:
+    driver: local
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local

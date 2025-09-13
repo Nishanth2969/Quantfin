@@ -1,0 +1,17 @@
+{
+  "buildCommand": "cd ../.. && npx turbo run build --filter=web",
+  "outputDirectory": "apps/web/.next",
+  "framework": "nextjs",
+  "functions": {
+    "apps/web/pages/api/**/*.js": {
+      "maxDuration": 30
+    }
+  },
+  "env": {
+    "TURBO_TEAM": "quantafin",
+    "TURBO_REMOTE_ONLY": "true"
+  },
+  "installCommand": "npm install",
+  "devCommand": "npx turbo run dev --filter=web",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- apps/web/ packages/"
+}
